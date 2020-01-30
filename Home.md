@@ -304,7 +304,7 @@ writer.close()
 ```
 
 **10. Cuántas veces se ha mencionado a un usuario.**
-
++ 
 ```scala
 val mentions = values.flatMap(tweet => ujson.read(tweet.entitiesStr).obj("user_mentions").arr)
   .map(ht => ht.obj("screen_name").str).groupBy(identity).map({case(k,v) => (k,v.length)})
@@ -327,7 +327,7 @@ writer.close()
 + Gráfica de Tweets por dia
 ```HTML
 <div id="graficaTweetsPorDia"></div> 		// Se crea un espacio en el HTML con un id con el nombre de la gráfica
-<script>															// Se abre el script que contendrá
+<script>					// Se abre el script que contendrá
     const RetweetsPorDia = {		        // Como  una constante nombramos a la tabla
         $schema: 'https://vega.github.io/schema/vega-lite/v4.json',		
         data: {"url": "FuentesCSV/1TweetsyRetweetsDia.csv"},    // Dirección de donde se importó el archivo csv

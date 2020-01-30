@@ -114,7 +114,7 @@ val tweetsyRetweetsDia = values.map(tweet => (tweet.time.getDayOfMonth,tweet.tex
   numTweetsDia(kv._2, false)
 ))
 ```
-+ A su vez, se crea el respectivo archivo CSV con los datos correspondientes para poder enviar a Vega, y presentarlos a su vez.
++ A su vez, se crea el respectivo archivo CSV temporal con los datos correspondientes para poder enviar a Vega, y presentarlos a su vez.
 ```scala
 //Crear csv
 val out = java.io.File.createTempFile("1TweetsyRetweetsDia",".csv")
@@ -124,21 +124,30 @@ writer.close()
 ```
 
 **2. Número de Tweets y ReTweets por hora.**
-
++ Para la segunda respuesta, de igual manera, se crea un método el cual reciba una tupla triple, y a su vez una variable booleana, denominada asi mismo isReTweet; este metodo nos devolverá un valor entero.
 ```scala
 def numTweetsHora (ffData: List[Tuple3[Int,String,String]],isReTweet:Boolean):Int = {
+```
++ A continuacion, dentro del mismo metodo se hara un mapeo de los datos recibidos, en los cuales procederemos a distinguirlos mediante el inicio del Tweet en cuestion, si empieza con "RT", sabremos que es ReTweet, si no, sera un Tweet puro.
+```scala
   val countersList = ffData.map(t3 => (t3._2,t3._3))
   if(isReTweet)
     (countersList.flatMap(t2 => List(t2._1)).filterNot(x=>x.startsWith("RT")).length)
   else
     (countersList.flatMap(t2 => List(t2._2)).filter(x=>x.startsWith("RT")).length)
 }
+```
++ A continuación se envian al metodo predefinido los valores entregados ya tratados, para poder realizar la respectiva agrupacion, y a su vez, la cuenta respectiva. Sin embargo, ya que es por hora, utilizamos el "getHour" para lograr diferenciar dia a dia cuantos Tweets se realizaron.
+```scala
 val tweetsyRetweetsHora = values.map(tweet => (tweet.time.getHour,tweet.text,tweet.text)).
   groupBy(_._1).
   map(kv=>(kv._1,
     numTweetsHora(kv._2,true),
     numTweetsHora(kv._2, false)
   ))
+```
++ A su vez, se crea el respectivo archivo CSV temporal con los datos correspondientes para poder enviar a Vega, y presentarlos a su vez.
+```scala
 //Crear csv
 val out = java.io.File.createTempFile("2TweetsyRetweetsHora",".csv")
 val writer = out.asCsvWriter[(Int,Int,Int)](rfc.withHeader("hours","tweets","retweets"))
@@ -153,6 +162,9 @@ val remplazar = values.map(tweet => tweet.source.replace("</a>",""))
 val appsUtilizadas = ListMap(remplazar.map(x => x.split(">").last)
   .groupBy(identity).map({case(k,v) => (k, v.length)})
   .toSeq.sortWith(_._2 > _._2):_*).filter(_._2 > 10)
+```
++ A su vez, se crea el respectivo archivo CSV temporal con los datos correspondientes para poder enviar a Vega, y presentarlos a su vez.
+```scala
 //Crear csv
 val out = java.io.File.createTempFile("3AppsUtilizadas",".csv")
 val writer = out.asCsvWriter[(String,Int)](rfc.withHeader("apps","count"))
@@ -166,6 +178,9 @@ writer.close()
 val distribucionHashtags = ListMap(values.map(tweet => ujson.read(tweet.entitiesStr).obj("hashtags").arr.length)
   .groupBy(identity).map({case(k,v) => (k,v.length)})
   .toSeq.sortWith(_._2 > _._2):_*)
+```
++ A su vez, se crea el respectivo archivo CSV temporal con los datos correspondientes para poder enviar a Vega, y presentarlos a su vez.
+```scala
 //Crear csv
 val out = java.io.File.createTempFile("4DistribucionDeHashtags", ".csv")
 val writer = out.asCsvWriter[(Int, Int)] (rfc.withHeader("hashtags", "count"))
@@ -179,6 +194,9 @@ writer.close()
 val distribucionMentions = ListMap(values.map(tweet => ujson.read(tweet.entitiesStr).obj("user_mentions").arr.length).
   groupBy(identity).map({case(k,v) => (k,v.length)})
   .toSeq.sortWith(_._2 > _._2):_*)
+```
++ A su vez, se crea el respectivo archivo CSV temporal con los datos correspondientes para poder enviar a Vega, y presentarlos a su vez.
+```scala
 //Crear csv
 val out = java.io.File.createTempFile("5DistribucionDeMenciones", ".csv")
 val writer = out.asCsvWriter[(Int, Int)] (rfc.withHeader("mentions", "count"))
@@ -192,6 +210,9 @@ writer.close()
 val distribucionURLs = ListMap(values.map(tweet => ujson.read(tweet.entitiesStr).obj("urls").arr.length).
   groupBy(identity).map({case(k,v)=> (k,v.length)})
   .toSeq.sortWith(_._2 > _._2):_*)
+```
++ A su vez, se crea el respectivo archivo CSV temporal con los datos correspondientes para poder enviar a Vega, y presentarlos a su vez.
+```scala
 //Crear csv
 val out = java.io.File.createTempFile("6DistribucionDeURLs", ".csv")
 val writer = out.asCsvWriter[(Int, Int)] (rfc.withHeader("urls", "count"))
@@ -207,6 +228,9 @@ val distribucionMedia = ListMap(values.map(tweet => Try(ujson.read(tweet.entitie
   case Failure(e)=>"Tweets sin multimedias"})
   .groupBy(identity).map({case(k,v) => (k , v.length)})
   .toSeq.sortWith(_._2 > _._2):_*)
+```
++ A su vez, se crea el respectivo archivo CSV temporal con los datos correspondientes para poder enviar a Vega, y presentarlos a su vez.
+```scala
 //Crear csv
 val out = java.io.File.createTempFile("7DistribucionDeMedia", ".csv")
 val writer = out.asCsvWriter[(String, Int)] (rfc.withHeader("media", "count"))
@@ -261,6 +285,9 @@ val consulta =  values.map(tweet => (tweet.fromUser,tweet.userFollowersCount, tw
   completo(kv._2, false,true),
   completo(kv._2,true,false),
   completo(kv._2, false,false)))
+```
++ A su vez, se crea el respectivo archivo CSV temporal con los datos correspondientes para poder enviar a Vega, y presentarlos a su vez.
+```scala
 //Crear csv
 val out = java.io.File.createTempFile("9Comportamiento",".csv")
 val writer = out.asCsvWriter[(String,Int,Int,Int,Int)](rfc.withHeader("usuario","followers","friends","tweet","retweets"))
@@ -273,6 +300,9 @@ writer.close()
 ```scala
 val mentions = values.flatMap(tweet => ujson.read(tweet.entitiesStr).obj("user_mentions").arr)
   .map(ht => ht.obj("screen_name").str).groupBy(identity).map({case(k,v) => (k,v.length)})
+```
++ A su vez, se crea el respectivo archivo CSV temporal con los datos correspondientes para poder enviar a Vega, y presentarlos a su vez.
+```scala
 //Crear csv
 val out = java.io.File.createTempFile("10UsuariosMencionados",".csv")
 val writer = out.asCsvWriter[(String,Int)](rfc.withHeader("user","mentions"))

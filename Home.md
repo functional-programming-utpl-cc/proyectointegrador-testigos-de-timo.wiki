@@ -45,7 +45,7 @@ import scala.util.{Try,Success, Failure}
 ```scala
 import scala.collection.immutable.ListMap 
 ```
-+ Esta libreria nos provee  la herramienta “listMap” para el filtrado de los datos.
++ Esta librería nos provee  la herramienta “listMap” para el filtrado de los datos.
 ### Tratamiento del dataset
 Después de realizar las importaciones de las librerías procedemos a crear una estructura con el dataset correspondiente del grupo:
 ```scala
@@ -97,7 +97,7 @@ val values = dataSource.collect({ case Right(tweet) => tweet }).toList
 ```scala
 def numTweetsDia (ffData: List[Tuple3[Int,String,String]],isReTweet:Boolean):Int = {
 ```
-+ A continuacion, dentro del mismo metodo se hara un mapeo de los datos recibidos, en los cuales procederemos a distinguirlos mediante el inicio del Tweet en cuestion, si empieza con "RT", sabremos que es ReTweet, si no, sera un Tweet puro.
++ A continuación, dentro del mismo método se hará un mapeo de los datos recibidos, en los cuales procederemos a distinguirlos mediante el inicio del Tweet en cuestión, si empieza con "RT", sabremos que es ReTweet, si no, sera un Tweet puro.
 ```scala
   val countersList = ffData.map(t3 => (t3._2,t3._3))
   if(isReTweet)
@@ -106,7 +106,7 @@ def numTweetsDia (ffData: List[Tuple3[Int,String,String]],isReTweet:Boolean):Int
     (countersList.flatMap(t2 => List(t2._2)).filter(x=>x.startsWith("RT")).length)
 }
 ```
-+ A continuación se envian al metodo predefinido los valores entregados ya tratados, para poder realizar la respectiva agrupacion, y a su vez, la cuenta respectiva. Sin embargo, ya que es por dia, utilizamos el "getDayOfMonth" para lograr diferenciar dia a dia cuantos Tweets se realizaron.
++ A continuación se envían al método predefinido los valores entregados ya tratados, para poder realizar la respectiva agrupación, y a su vez, la cuenta respectiva. Sin embargo, ya que es por día, utilizamos el "getDayOfMonth" para lograr diferenciar día a día cuantos Tweets se realizaron.
 ```scala
 val tweetsyRetweetsDia = values.map(tweet => (tweet.time.getDayOfMonth,tweet.text,tweet.text)).
   groupBy(_._1).map(kv=>(kv._1,
@@ -128,7 +128,7 @@ writer.close()
 ```scala
 def numTweetsHora (ffData: List[Tuple3[Int,String,String]],isReTweet:Boolean):Int = {
 ```
-+ A continuacion, dentro del mismo metodo se hara un mapeo de los datos recibidos, en los cuales procederemos a distinguirlos mediante el inicio del Tweet en cuestion, si empieza con "RT", sabremos que es ReTweet, si no, sera un Tweet puro.
++ A continuación, dentro del mismo método se hará un mapeo de los datos recibidos, en los cuales procederemos a distinguirlos mediante el inicio del Tweet en cuestión, si empieza con "RT", sabremos que es ReTweet, si no, sera un Tweet puro.
 ```scala
   val countersList = ffData.map(t3 => (t3._2,t3._3))
   if(isReTweet)
@@ -137,7 +137,7 @@ def numTweetsHora (ffData: List[Tuple3[Int,String,String]],isReTweet:Boolean):In
     (countersList.flatMap(t2 => List(t2._2)).filter(x=>x.startsWith("RT")).length)
 }
 ```
-+ A continuación se envian al metodo predefinido los valores entregados ya tratados, para poder realizar la respectiva agrupacion, y a su vez, la cuenta respectiva. Sin embargo, ya que es por hora, utilizamos el "getHour" para lograr diferenciar dia a dia cuantos Tweets se realizaron.
++ A continuación se envían al método predefinido los valores entregados ya tratados, para poder realizar la respectiva agrupación, y a su vez, la cuenta respectiva. Sin embargo, ya que es por hora, utilizamos el "getHour" para lograr diferenciar día a día cuantos Tweets se realizaron.
 ```scala
 val tweetsyRetweetsHora = values.map(tweet => (tweet.time.getHour,tweet.text,tweet.text)).
   groupBy(_._1).
@@ -146,7 +146,7 @@ val tweetsyRetweetsHora = values.map(tweet => (tweet.time.getHour,tweet.text,twe
     numTweetsHora(kv._2, false)
   ))
 ```
-+ A su vez, se crea el respectivo archivo CSV temporal con los datos correspondientes para poder enviar a Vega, y presentarlos a su vez.
++ A su vez, se crea el respectivo CSV temporal para después el respectivo envío a Vega. 
 ```scala
 //Crear csv
 val out = java.io.File.createTempFile("2TweetsyRetweetsHora",".csv")
@@ -156,14 +156,17 @@ writer.close()
 ```
 
 **3. Aplicaciones más utilizadas para publicar Tweets.**
-
++ Para la actual respuesta se deberá empezar reemplazando a la fuente del Tweet 
 ```scala
 val remplazar = values.map(tweet => tweet.source.replace("</a>",""))
+```
++ Se prosigue dividiendo la cadena resultante según ">", y tomando el valor ultimo, para agruparlo y según la cadena resultante poder determinar la fuente de publicación de Tweets.
+```scala
 val appsUtilizadas = ListMap(remplazar.map(x => x.split(">").last)
   .groupBy(identity).map({case(k,v) => (k, v.length)})
   .toSeq.sortWith(_._2 > _._2):_*).filter(_._2 > 10)
 ```
-+ A su vez, se crea el respectivo archivo CSV temporal con los datos correspondientes para poder enviar a Vega, y presentarlos a su vez.
++ Una vez realizado el proceso anterior se enviaran los datos agrupados mediante ejecución scala a un archivo temporal CSV, donde después se podrá procesar con Vega para la respectiva presentación. 
 ```scala
 //Crear csv
 val out = java.io.File.createTempFile("3AppsUtilizadas",".csv")
@@ -173,13 +176,13 @@ writer.close()
 ```
 
 **4. Distribución de Hashtags**
-
++ En la mayoría de distribuciones se requerirá leer directamente del archivo Json, utilizando en este caso el atributo "hashtags" para contar y agruparlos según esta entidad para su posterior conteo.
 ```scala
 val distribucionHashtags = ListMap(values.map(tweet => ujson.read(tweet.entitiesStr).obj("hashtags").arr.length)
   .groupBy(identity).map({case(k,v) => (k,v.length)})
   .toSeq.sortWith(_._2 > _._2):_*)
 ```
-+ A su vez, se crea el respectivo archivo CSV temporal con los datos correspondientes para poder enviar a Vega, y presentarlos a su vez.
++ Una vez contados, estos datos se envían a un archivo para que por cada uno de ellos se cree un archivo juntándolo al final para el conteo y presentación final. 
 ```scala
 //Crear csv
 val out = java.io.File.createTempFile("4DistribucionDeHashtags", ".csv")
@@ -189,13 +192,13 @@ writer.close()
 ```
 
 **5. Distribución de Menciones.**
-
++ En esta pregunta se requiere leer directamente del archivo Json, usando en esta ocasión el atributo "user mentions".
 ```scala
 val distribucionMentions = ListMap(values.map(tweet => ujson.read(tweet.entitiesStr).obj("user_mentions").arr.length).
   groupBy(identity).map({case(k,v) => (k,v.length)})
   .toSeq.sortWith(_._2 > _._2):_*)
 ```
-+ A su vez, se crea el respectivo archivo CSV temporal con los datos correspondientes para poder enviar a Vega, y presentarlos a su vez.
++ A su vez, se crea el respectivo archivo CSV temporal con los datos correspondientes para poder enviar a Vega.
 ```scala
 //Crear csv
 val out = java.io.File.createTempFile("5DistribucionDeMenciones", ".csv")
@@ -205,7 +208,7 @@ writer.close()
 ```
 
 **6. Distribución de URLs.**
-
++ En la mayoría de distribuciones se requerirá leer directamente del archivo Json, utilizando en este caso el atributo "hashtags" para contar y agruparlos según esta entidad para su posterior conteo.
 ```scala
 val distribucionURLs = ListMap(values.map(tweet => ujson.read(tweet.entitiesStr).obj("urls").arr.length).
   groupBy(identity).map({case(k,v)=> (k,v.length)})
@@ -221,7 +224,7 @@ writer.close()
 ```
 
 **7. Distribución de media.**
-
++ En la mayoría de distribuciones se requerirá leer directamente del archivo Json, utilizando en este caso el atributo "hashtags" para contar y agruparlos según esta entidad para su posterior conteo.
 ```scala
 val distribucionMedia = ListMap(values.map(tweet => Try(ujson.read(tweet.entitiesStr).obj("media")) match {
   case Success(v)=>"Tweets con multimedias"
@@ -239,13 +242,24 @@ writer.close()
 ```
 
 **8. ¿Existe una correlación entre el número de amigos y la cantidad de seguidores?**
-
++ Esta pregunta sera respondida mediante el coeficiente de correlación de Pearson, para comodidad y usando los conocimientos de este ciclo.
++ Se procede a asignar una variable que colecte los datos oportunos para contestar la pregunta, como serian "userFollowersCount" y "userFriendsCount".
 ```scala
 val list= values.collect( { case tweet => (tweet.userFollowersCount,tweet.userFriendsCount) })
+```
++ Se procede a realizar un método  capaz de realizar todo el proceso correspondiente, el cual reciba la lista antes producida. 
+```scala 
 def Pearson (tabla: List[(Double, Double)] ): Double ={
+```scala
++ Se calcula la media de ambos atributos antes mencionados, sumándolos, transformando a "Double" y dividiendo para la longitud de la tabla.
+```scala
   val mediaX= (tabla. map(a => a._1).sum.toDouble/tabla.length)
   val mediaY= (tabla. map(a => a._2).sum.toDouble/tabla.length)
+```
++ La covarianza corresponde a una multiplicación, suma de la misma, y una resta de las variables ya conseguidas.
+```scala
   val covarianza = ((tabla. map(a => a._1 *a._2).sum )/ tabla.length) -(mediaX *mediaY)
+```
   val desX= Math.sqrt((tabla. map(x => Math.pow(x._1,2)).sum/ tabla.length)- Math.pow(mediaX,2))
   val desY =Math.sqrt((tabla. map(y => Math.pow(y._2,2)).sum/ tabla.length)- Math.pow(mediaY,2))
   covarianza/(desX*desY)

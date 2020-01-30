@@ -176,13 +176,13 @@ writer.close()
 ```
 
 **4. Distribución de Hashtags**
-+ En la mayoría de distribuciones se requerirá leer directamente del archivo Json, utilizando en este caso el atributo "hashtags" para contar y agruparlos según esta entidad para su posterior conteo.
++ En la mayoría de distribuciones se requerirá leer directamente del archivo Json, utilizando en este caso el atributo "hashtags" para contar y agruparlos según esta entidad para su posterior conteo. Luego le damos formato de objeto a los valores sacados del json y a continuación convertirlo en array y sacar su longitud, para posteriormente agrupar por los tags idénticos.
 ```scala
 val distribucionHashtags = ListMap(values.map(tweet => ujson.read(tweet.entitiesStr).obj("hashtags").arr.length)
   .groupBy(identity).map({case(k,v) => (k,v.length)})
   .toSeq.sortWith(_._2 > _._2):_*)
 ```
-+ Una vez contados, estos datos se envían a un archivo para que por cada uno de ellos se cree un archivo juntándolo al final para el conteo y presentación final. 
++ Una vez contados, estos datos se envían a un archivo para que por cada uno de ellos se cree un archivo juntándolo al final para el conteo y presentación final, enviando los valores obtenido que ambos fueron de tipo enteros . 
 ```scala
 //Crear csv
 val out = java.io.File.createTempFile("4DistribucionDeHashtags", ".csv")
@@ -198,7 +198,7 @@ val distribucionMentions = ListMap(values.map(tweet => ujson.read(tweet.entities
   groupBy(identity).map({case(k,v) => (k,v.length)})
   .toSeq.sortWith(_._2 > _._2):_*)
 ```
-+ A su vez, se crea el respectivo archivo CSV temporal con los datos correspondientes para poder enviar a Vega.
++ A su vez, se crea el respectivo archivo CSV temporal con los datos correspondientes para poder enviar a Vega, siendo ambos valores enviados de tipo entero.
 ```scala
 //Crear csv
 val out = java.io.File.createTempFile("5DistribucionDeMenciones", ".csv")

@@ -97,7 +97,7 @@ val values = dataSource.collect({ case Right(tweet) => tweet }).toList
 ```scala
 def numTweetsDia (ffData: List[Tuple3[Int,String,String]],isReTweet:Boolean):Int = {
 ```
-+ A continuación, dentro del mismo método se hará un mapeo de los datos recibidos, en los cuales procederemos a distinguirlos mediante el inicio del Tweet en cuestión, si empieza con "RT", sabremos que es ReTweet, si no, sera un Tweet puro.
++ A continuación, dentro del mismo método se usara la función "flatMap" para eliminar los paréntesis entre las tuplas y así conseguir una sola Lista de los datos recibidos, en los cuales procederemos a distinguirlos mediante el inicio del Tweet en cuestión, si empieza con "RT", sabremos que es ReTweet, si no, sera un Tweet, y finalmente de esa tupla resultante con los Tweets o Retweets se obtendrá la longitud de dicha tupla para realizar el conteo.
 ```scala
   val countersList = ffData.map(t3 => (t3._2,t3._3))
   if(isReTweet)
@@ -106,7 +106,7 @@ def numTweetsDia (ffData: List[Tuple3[Int,String,String]],isReTweet:Boolean):Int
     (countersList.flatMap(t2 => List(t2._2)).filter(x=>x.startsWith("RT")).length)
 }
 ```
-+ A continuación se envían al método predefinido los valores entregados ya tratados, para poder realizar la respectiva agrupación, y a su vez, la cuenta respectiva. Sin embargo, ya que es por día, utilizamos el "getDayOfMonth" para lograr diferenciar día a día cuantos Tweets se realizaron.
++ A continuación se envían al método predefinido los valores entregados ya tratados, para poder realizar la respectiva agrupación, y a su vez, la cuenta respectiva. Sin embargo, ya que es por día, utilizamos el "getDayOfMonth" para lograr diferenciar día a día cuantos Tweets si es true o cuantos retweets si es false, se publicaron en cada día del mes.
 ```scala
 val tweetsyRetweetsDia = values.map(tweet => (tweet.time.getDayOfMonth,tweet.text,tweet.text)).
   groupBy(_._1).map(kv=>(kv._1,
@@ -114,7 +114,7 @@ val tweetsyRetweetsDia = values.map(tweet => (tweet.time.getDayOfMonth,tweet.tex
   numTweetsDia(kv._2, false)
 ))
 ```
-+ A su vez, se crea el respectivo archivo CSV temporal con los datos correspondientes para poder enviar a Vega, y presentarlos a su vez.
++ Finalmente, se envian los datos obtenidos que en este caso son 3 datos de tipo entero (days, tweets, retweets) que serán el encabezado en el actual archivo CSV temporal para posteriormente poder importar al script de Vega, y presentarlos a su vez en la respectiva pagina web.
 ```scala
 //Crear csv
 val out = java.io.File.createTempFile("1TweetsyRetweetsDia",".csv")
@@ -128,7 +128,7 @@ writer.close()
 ```scala
 def numTweetsHora (ffData: List[Tuple3[Int,String,String]],isReTweet:Boolean):Int = {
 ```
-+ A continuación, dentro del mismo método se hará un mapeo de los datos recibidos, en los cuales procederemos a distinguirlos mediante el inicio del Tweet en cuestión, si empieza con "RT", sabremos que es ReTweet, si no, sera un Tweet puro.
++ A continuación, dentro del mismo método se usara la función "flatMap" con la misma finalidad del ejemplo 1 para conseguir una sola Lista de los datos recibidos, en los cuales procederemos a distinguirlos mediante el inicio del Tweet en cuestión, si empieza con "RT", sabremos que es ReTweet, si no, sera un Tweet, y finalmente de esa tupla resultante con los Tweets o Retweets se obtendrá la longitud de dicha tupla para realizar el conteo.
 ```scala
   val countersList = ffData.map(t3 => (t3._2,t3._3))
   if(isReTweet)
@@ -137,7 +137,7 @@ def numTweetsHora (ffData: List[Tuple3[Int,String,String]],isReTweet:Boolean):In
     (countersList.flatMap(t2 => List(t2._2)).filter(x=>x.startsWith("RT")).length)
 }
 ```
-+ A continuación se envían al método predefinido los valores entregados ya tratados, para poder realizar la respectiva agrupación, y a su vez, la cuenta respectiva. Sin embargo, ya que es por hora, utilizamos el "getHour" para lograr diferenciar día a día cuantos Tweets se realizaron.
++ A continuación se envían al método predefinido los valores entregados ya tratados, para poder realizar la respectiva agrupación, y a su vez, la cuenta respectiva. Sin embargo, ya que es por hora, utilizamos el "getHour" para lograr diferenciar en cada hora del día cuantos tweets si es true o cuantos retweets si es false, se publicaron en cada hora especifica.
 ```scala
 val tweetsyRetweetsHora = values.map(tweet => (tweet.time.getHour,tweet.text,tweet.text)).
   groupBy(_._1).
@@ -146,7 +146,7 @@ val tweetsyRetweetsHora = values.map(tweet => (tweet.time.getHour,tweet.text,twe
     numTweetsHora(kv._2, false)
   ))
 ```
-+ A su vez, se crea el respectivo CSV temporal para después el respectivo envío a Vega. 
++ A su vez, se crea el respectivo CSV temporal para después la respectiva importación a Vega. 
 ```scala
 //Crear csv
 val out = java.io.File.createTempFile("2TweetsyRetweetsHora",".csv")
@@ -156,23 +156,17 @@ writer.close()
 ```
 
 **3. Aplicaciones más utilizadas para publicar Tweets.**
-+ Para la actual respuesta se deberá empezar reemplazando a la fuente del Tweet 
++ Primero reemplazamos el fin de la etiqueta "</a>" que contiene al nombre de la fuente de donde se publicó el tweet.  
 ```scala
 val remplazar = values.map(tweet => tweet.source.replace("</a>",""))
 ```
-+ Se prosigue dividiendo la cadena resultante según ">", y tomando el valor ultimo, para agruparlo y según la cadena resultante poder determinar la fuente de publicación de Tweets.
++ Se prosigue dividiendo la cadena resultante según ">" ya que es el último carácter de la etiqueta que contiene a dicha fuente, y tomando lo restante de aquel valor y poder exportar en un csv la fuente de publicación de los tweets. Por ultimo se agrupan las cadenas que son iguales mediante un mapeo y un case (key, value) donde "k" escribirá cada vez que se encuentre con, en este caso una cadena de texto difetente y "v" conservará el conteo de cuantas veces se repite k, para luego obtener la longitud de "v"; Luego se transformara en una secuencia que se ordenará de mayor a menor toda la columna en la posición 2 y finalmente filtramos los valores que sean mayores que 10 para así poder realizar una gráfica más limpia y entendible. 
 ```scala
 val appsUtilizadas = ListMap(remplazar.map(x => x.split(">").last)
   .groupBy(identity).map({case(k,v) => (k, v.length)})
   .toSeq.sortWith(_._2 > _._2):_*).filter(_._2 > 10)
 ```
-+ Una vez realizado el proceso anterior se enviaran los datos agrupados mediante ejecución scala a un archivo temporal CSV, donde después se podrá procesar con Vega para la respectiva presentación. 
-```scala
-//Crear csv
-val out = java.io.File.createTempFile("3AppsUtilizadas",".csv")
-val writer = out.asCsvWriter[(String,Int)](rfc.withHeader("apps","count"))
-appsUtilizadas.foreach(writer.write(_))
-writer.close()
++ Para finalizar, se crea el archivo csv de la misma manera que en ejemplos anteriores, únicamente cambiando el titulo, encabezado y tipos de valores que recibe.
 ```
 
 **4. Distribución de Hashtags**

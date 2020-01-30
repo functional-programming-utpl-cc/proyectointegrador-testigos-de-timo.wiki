@@ -96,17 +96,26 @@ val values = dataSource.collect({ case Right(tweet) => tweet }).toList
 + Para la primera respuesta se crea un método el cual reciba una tupla triple, y a su vez una variable booleana, denominada en este caso isReTweet; este metodo nos devolverá un valor entero.
 ```scala
 def numTweetsDia (ffData: List[Tuple3[Int,String,String]],isReTweet:Boolean):Int = {
+```
++ A continuacion, dentro del mismo metodo se hara un mapeo de los datos recibidos, en los cuales procederemos a distinguirlos mediante el inicio del Tweet en cuestion, si empieza con "RT", sabremos que es ReTweet, si no, sera un Tweet puro.
+```scala
   val countersList = ffData.map(t3 => (t3._2,t3._3))
   if(isReTweet)
     (countersList.flatMap(t2 => List(t2._1)).filterNot(x=>x.startsWith("RT")).length)
   else
     (countersList.flatMap(t2 => List(t2._2)).filter(x=>x.startsWith("RT")).length)
 }
+```
++ A continuación se envian al metodo predefinido los valores entregados ya tratados, para poder realizar la respectiva agrupacion, y a su vez, la cuenta respectiva. Sin embargo, ya que es por dia, utilizamos el "getDayOfMonth" para lograr diferenciar dia a dia cuantos Tweets se realizaron.
+```scala
 val tweetsyRetweetsDia = values.map(tweet => (tweet.time.getDayOfMonth,tweet.text,tweet.text)).
   groupBy(_._1).map(kv=>(kv._1,
   numTweetsDia(kv._2,true),
   numTweetsDia(kv._2, false)
 ))
+```
++ A su vez, se crea el respectivo archivo CSV con los datos correspondientes para poder enviar a Vega, y presentarlos a su vez.
+```scala
 //Crear csv
 val out = java.io.File.createTempFile("1TweetsyRetweetsDia",".csv")
 val writer = out.asCsvWriter[(Int,Int,Int)](rfc.withHeader("days","tweets","retweets"))

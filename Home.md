@@ -167,7 +167,7 @@ val appsUtilizadas = ListMap(remplazar.map(x => x.split(">").last)
   .toSeq.sortWith(_._2 > _._2):_*).filter(_._2 > 10)
 ```
 + Para finalizar, se crea el archivo csv de la misma manera que en ejemplos anteriores, únicamente cambiando el titulo, encabezado y tipos de valores que recibe.
-```
+
 
 **4. Distribución de Hashtags**
 + En la mayoría de distribuciones se requerirá leer directamente del archivo Json, utilizando en este caso el atributo "hashtags" para contar y agruparlos según esta entidad para su posterior conteo. Luego le damos formato de objeto a los valores sacados del json y a continuación convertirlo en array y sacar su longitud, para posteriormente agrupar por los tags idénticos.
@@ -186,13 +186,13 @@ writer.close()
 ```
 
 **5. Distribución de Menciones.**
-+ En esta pregunta se requiere leer directamente del archivo Json, usando en esta ocasión el atributo "user mentions".
++ En esta pregunta se requiere leer directamente del archivo Json, usando en esta ocasión el atributo "user mentions", luego le damos formato de objeto a los valores sacados del Json, convertirlo en array y sacar su longitud, para posteriormente agrupar por los tags idéntico, finalizando con un ordenamiento de mayor a menor.
 ```scala
 val distribucionMentions = ListMap(values.map(tweet => ujson.read(tweet.entitiesStr).obj("user_mentions").arr.length).
   groupBy(identity).map({case(k,v) => (k,v.length)})
   .toSeq.sortWith(_._2 > _._2):_*)
 ```
-+ A su vez, se crea el respectivo archivo CSV temporal con los datos correspondientes para poder enviar a Vega, siendo ambos valores enviados de tipo entero.
++ Para culminar con la quinta pregunta se trabajan los datos creando un archivo CSV, con la cual se puede a su vez trabajar en Vega para su posterior presentación. 
 ```scala
 //Crear csv
 val out = java.io.File.createTempFile("5DistribucionDeMenciones", ".csv")
@@ -202,13 +202,13 @@ writer.close()
 ```
 
 **6. Distribución de URLs.**
-+ En la mayoría de distribuciones se requerirá leer directamente del archivo Json, utilizando en este caso el atributo "hashtags" para contar y agruparlos según esta entidad para su posterior conteo.
++ En esta pregunta se requiere como en anteriores ocasiones, leer del archivo Json, usando el atributo "urls", continuando le damos formato de objeto a los valores sacados del Json con el atributo ya mencionado mediante el ".obj" de nuestro código, convertirlo en array mediante ".arr" y sacar su longitud, para poder comenzar agrupando por los tags similares, finalizando con un ordenamiento de mayor a menor.
 ```scala
 val distribucionURLs = ListMap(values.map(tweet => ujson.read(tweet.entitiesStr).obj("urls").arr.length).
   groupBy(identity).map({case(k,v)=> (k,v.length)})
   .toSeq.sortWith(_._2 > _._2):_*)
 ```
-+ A su vez, se crea el respectivo archivo CSV temporal con los datos correspondientes para poder enviar a Vega, y presentarlos a su vez.
++ Finalizamos, como en anteriores ocasiones, creando el CSV para poder implementar en Vega y mostrarlo con código HTML.
 ```scala
 //Crear csv
 val out = java.io.File.createTempFile("6DistribucionDeURLs", ".csv")
@@ -218,7 +218,7 @@ writer.close()
 ```
 
 **7. Distribución de media.**
-+ En la mayoría de distribuciones se requerirá leer directamente del archivo Json, utilizando en este caso el atributo "hashtags" para contar y agruparlos según esta entidad para su posterior conteo.
++ En esta pregunta se requiere leer directamente del archivo Json, usando en esta ocasión el atributo "media", luego le damos formato de objeto a los valores sacados del Json, convertirlo en array y sacar su longitud, para posteriormente agrupar por los tags iguales, finalizando con un ordenamiento de mayor a menor.
 ```scala
 val distribucionMedia = ListMap(values.map(tweet => Try(ujson.read(tweet.entitiesStr).obj("media")) match {
   case Success(v)=>"Tweets con multimedias"

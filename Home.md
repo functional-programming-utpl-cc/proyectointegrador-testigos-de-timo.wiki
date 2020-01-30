@@ -95,7 +95,9 @@ val values = dataSource.collect({ case Right(tweet) => tweet }).toList
 **1. Número de Tweets y ReTweets por día.**
 
 ```scala
++ Para la primera respuesta se crea un método el cual reciba una tupla triple, y a su vez una variable booleana, denominada en este caso isReTweet; este metodo nos devolverá un valor entero.
 def numTweetsDia (ffData: List[Tuple3[Int,String,String]],isReTweet:Boolean):Int = {
++ A continuación se realiza un 
   val countersList = ffData.map(t3 => (t3._2,t3._3))
   if(isReTweet)
     (countersList.flatMap(t2 => List(t2._1)).filterNot(x=>x.startsWith("RT")).length)

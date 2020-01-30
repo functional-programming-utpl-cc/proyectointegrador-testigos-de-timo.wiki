@@ -317,3 +317,39 @@ val writer = out.asCsvWriter[(String,Int)](rfc.withHeader("user","mentions"))
 mentions.foreach(writer.write(_))
 writer.close()
 ```
+## Vega-Lite
+  + Scripts de importación de vega-lite
+```HTML
+    <script src="https://cdn.jsdelivr.net/npm/vega@5.9.0"></script>
+    <script src="https://cdn.jsdelivr.net/npm/vega-lite@4.0.2"></script>
+    <script src="https://cdn.jsdelivr.net/npm/vega-embed@6.2.1"></script>
+```
++ Gráfica de Tweets por dia
+```HTML
+<div id="graficaTweetsPorDia"></div> 		// Se crea un espacio en el HTML con un id con el nombre de la gráfica
+<script>															// Se abre el script que contendrá
+    const RetweetsPorDia = {		        // Como  una constante nombramos a la tabla
+        $schema: 'https://vega.github.io/schema/vega-lite/v4.json',		
+        data: {"url": "FuentesCSV/1TweetsyRetweetsDia.csv"},    // Dirección de donde se importó el archivo csv
+        "width": 400,						// Ancho de la gráfica
+        "height": 300,						// Alto de la gráfica
+        mark: 'bar',						// Marca que define la figura gráfica
+        encoding: {
+            x: {					        // Configuración del eje de las x	
+                field: 'days',					/* El campo o columna de donde se extrae la información 
+                                                                   del csv para el eje de las x*/
+                type: 'quantitative',				// Tipo que que contendrá ese eje
+                title: 'Días',					// Titulo que contendrá este eje
+                "scale": {"domain": [1, 29]}
+            },
+            y: {						// Configuración del eje de las y	
+                field: 'retweets',                              /* El campo o columna de donde se extrae la información del 
+                                                                  csv para el eje de las y*/
+                type: 'quantitative',			        // Tipo que que contendrá ese eje
+                title: 'Retweets por Día'		        // Titulo que contendrá este eje
+            }
+        }
+    };
+    vegaEmbed('#graficaRetweetsPorDia', RetweetsPorDia);      /* Primero se coloca el id del div que reservamos 
+                                                              anteriormente, y el nombre de la constante de la tabla*/									
+```

@@ -155,7 +155,7 @@ val writer = out.asCsvWriter[(Int,Int,Int)](rfc.withHeader("hours","tweets","ret
 tweetsyRetweetsHora.foreach(writer.write(_))
 writer.close()
 ```
-![](https://github.com/functional-programming-utpl-cc/proyectointegrador-testigos-de-timo/blob/master/Imagenes/3.png)
+![](https://github.com/functional-programming-utpl-cc/proyectointegrador-testigos-de-timo/blob/master/Imagenes/2.png)
 
 **3. Aplicaciones más utilizadas para publicar Tweets.**
 + Primero reemplazamos el fin de la etiqueta "</a>" que contiene al nombre de la fuente de donde se publicó el tweet.  

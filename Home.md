@@ -122,6 +122,7 @@ val writer = out.asCsvWriter[(Int,Int,Int)](rfc.withHeader("days","tweets","retw
 tweetsyRetweetsDia.foreach(writer.write(_))
 writer.close()
 ```
+![](https://github.com/functional-programming-utpl-cc/proyectointegrador-testigos-de-timo/blob/master/Imagenes/1.png)
 
 **2. Número de Tweets y ReTweets por hora.**
 + Para la segunda respuesta, de igual manera, se crea un método el cual reciba una tupla triple, y a su vez una variable booleana, denominada asi mismo isReTweet; este metodo nos devolverá un valor entero.
@@ -154,6 +155,7 @@ val writer = out.asCsvWriter[(Int,Int,Int)](rfc.withHeader("hours","tweets","ret
 tweetsyRetweetsHora.foreach(writer.write(_))
 writer.close()
 ```
+![](https://github.com/functional-programming-utpl-cc/proyectointegrador-testigos-de-timo/blob/master/Imagenes/3.png)
 
 **3. Aplicaciones más utilizadas para publicar Tweets.**
 + Primero reemplazamos el fin de la etiqueta "</a>" que contiene al nombre de la fuente de donde se publicó el tweet.  
@@ -167,7 +169,7 @@ val appsUtilizadas = ListMap(remplazar.map(x => x.split(">").last)
   .toSeq.sortWith(_._2 > _._2):_*).filter(_._2 > 10)
 ```
 + Para finalizar, se crea el archivo csv de la misma manera que en ejemplos anteriores, únicamente cambiando el titulo, encabezado y tipos de valores que recibe.
-
+![](https://github.com/functional-programming-utpl-cc/proyectointegrador-testigos-de-timo/blob/master/Imagenes/3.png)
 
 **4. Distribución de Hashtags**
 + En la mayoría de distribuciones se requerirá leer directamente del archivo Json, utilizando en este caso el atributo "hashtags" para contar y agruparlos según esta entidad para su posterior conteo. Luego le damos formato de objeto a los valores sacados del json y a continuación convertirlo en array y sacar su longitud, para posteriormente agrupar por los tags idénticos.
@@ -184,6 +186,7 @@ val writer = out.asCsvWriter[(Int, Int)] (rfc.withHeader("hashtags", "count"))
 distribucionHashtags.foreach(writer.write(_))
 writer.close()
 ```
+![](https://github.com/functional-programming-utpl-cc/proyectointegrador-testigos-de-timo/blob/master/Imagenes/4.png)
 
 **5. Distribución de Menciones.**
 + En esta pregunta se requiere leer directamente del archivo Json, usando en esta ocasión el atributo "user mentions", luego le damos formato de objeto a los valores sacados del Json, convertirlo en array y sacar su longitud, para posteriormente agrupar por los tags idéntico, finalizando con un ordenamiento de mayor a menor.
@@ -200,6 +203,7 @@ val writer = out.asCsvWriter[(Int, Int)] (rfc.withHeader("mentions", "count"))
 distribucionMentions.foreach(writer.write(_))
 writer.close()
 ```
+![](https://github.com/functional-programming-utpl-cc/proyectointegrador-testigos-de-timo/blob/master/Imagenes/5.png)
 
 **6. Distribución de URLs.**
 + En esta pregunta se requiere como en anteriores ocasiones, leer del archivo Json, usando el atributo "urls", continuando le damos formato de objeto a los valores sacados del Json con el atributo ya mencionado mediante el ".obj" de nuestro código, convertirlo en array mediante ".arr" y sacar su longitud, para poder comenzar agrupando por los tags similares, finalizando con un ordenamiento de mayor a menor.
@@ -216,6 +220,7 @@ val writer = out.asCsvWriter[(Int, Int)] (rfc.withHeader("urls", "count"))
 distribucionURLs.foreach(writer.write(_))
 writer.close()
 ```
+![](https://github.com/functional-programming-utpl-cc/proyectointegrador-testigos-de-timo/blob/master/Imagenes/6.png)
 
 **7. Distribución de media.**
 + En esta pregunta se requiere leer directamente del archivo Json, usando en esta ocasión el atributo "media", luego le damos formato de objeto a los valores sacados del Json, convertirlo en array y sacar su longitud, para posteriormente agrupar por los tags iguales, finalizando con un ordenamiento de mayor a menor.
@@ -234,6 +239,7 @@ val writer = out.asCsvWriter[(String, Int)] (rfc.withHeader("media", "count"))
 distribucionMedia.foreach(writer.write(_))
 writer.close()
 ```
+![](https://github.com/functional-programming-utpl-cc/proyectointegrador-testigos-de-timo/blob/master/Imagenes/7.png)
 
 **8. ¿Existe una correlación entre el número de amigos y la cantidad de seguidores?**
 + Esta pregunta sera respondida mediante el coeficiente de correlación de Pearson, para comodidad y usando los conocimientos de este ciclo.
@@ -260,6 +266,7 @@ def Pearson (tabla: List[(Double, Double)] ): Double ={
 }
 val correlacionP = Pearson(list)
 ```
+![](https://github.com/functional-programming-utpl-cc/proyectointegrador-testigos-de-timo/blob/master/Imagenes/8.png)
 
 **9. El comportamiento de los usuarios. Por cada usuario se debe presentar: la cantidad de seguidores y de amigos, también el número de Tweets y re-tweets.**
 
@@ -302,6 +309,7 @@ val writer = out.asCsvWriter[(String,Int,Int,Int,Int)](rfc.withHeader("usuario",
 consulta.foreach(writer.write(_))
 writer.close()
 ```
+![](https://github.com/functional-programming-utpl-cc/proyectointegrador-testigos-de-timo/blob/master/Imagenes/9.png)
 
 **10. Cuántas veces se ha mencionado a un usuario.**
 + 
@@ -317,6 +325,8 @@ val writer = out.asCsvWriter[(String,Int)](rfc.withHeader("user","mentions"))
 mentions.foreach(writer.write(_))
 writer.close()
 ```
+![](https://github.com/functional-programming-utpl-cc/proyectointegrador-testigos-de-timo/blob/master/Imagenes/10.png)
+
 ## Vega-Lite
   + Scripts de importación de vega-lite
 ```HTML

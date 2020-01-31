@@ -247,7 +247,12 @@ writer.close()
 ```scala
 val list= values.collect( { case tweet => (tweet.userFollowersCount,tweet.userFriendsCount) })
 ```
-+ Se procede a realizar un método  capaz de realizar todo el proceso correspondiente, el cual reciba la lista antes producida. 
++ Declaramos la función denominada calPearson la cual recibe un parámetro del tipo de dato Lista que recibe **(Double,Double) ** 
++ Calculamos la media para ambas variables, hacemos uso de nuestra parámetro recibido tabla donde mapeamos para sumar todos sus elementos tabla. map(a=> a._1).sum y luego dividir por su longitud tabla.length
++ Calculamos la covarianza que es el producto de (a._1 *a._2), sumado y del valor obtenido segmentado por la Longitud de la tabla finalmente disminuido por la diferencia del producto de la media de x e y.
++ También necesitamos calcular la desviación estándar para X y para Y para hacemos uso del map para elevar al cuadrado 
++ Y sumarlos para así dividirlos con el número de elementos, para luego realizar la resta con su media al cuadrado.
++ Finalmente calculamos la correlación de Pearson que no es más que la división entre la covarianza y el producto De las desviaciones estándar de cada variable 
 ```scala 
 def Pearson (tabla: List[(Double, Double)] ): Double ={
 ```scala
@@ -259,13 +264,13 @@ def Pearson (tabla: List[(Double, Double)] ): Double ={
 + La covarianza corresponde a una multiplicación, suma de la misma, y una resta de las variables ya conseguidas.
 ```scala
   val covarianza = ((tabla. map(a => a._1 *a._2).sum )/ tabla.length) -(mediaX *mediaY)
-```
   val desX= Math.sqrt((tabla. map(x => Math.pow(x._1,2)).sum/ tabla.length)- Math.pow(mediaX,2))
   val desY =Math.sqrt((tabla. map(y => Math.pow(y._2,2)).sum/ tabla.length)- Math.pow(mediaY,2))
   covarianza/(desX*desY)
 }
 val correlacionP = Pearson(list)
 ```
+
 ![](https://github.com/functional-programming-utpl-cc/proyectointegrador-testigos-de-timo/blob/master/Imagenes/8.png)
 
 **9. El comportamiento de los usuarios. Por cada usuario se debe presentar: la cantidad de seguidores y de amigos, también el número de Tweets y re-tweets.**

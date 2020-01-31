@@ -155,7 +155,7 @@ val writer = out.asCsvWriter[(Int,Int,Int)](rfc.withHeader("hours","tweets","ret
 tweetsyRetweetsHora.foreach(writer.write(_))
 writer.close()
 ```
-
+![](https://github.com/functional-programming-utpl-cc/proyectointegrador-testigos-de-timo/blob/master/Imagenes/2n.png)
 
 **3. Aplicaciones más utilizadas para publicar Tweets.**
 + Primero reemplazamos el fin de la etiqueta "</a>" que contiene al nombre de la fuente de donde se publicó el tweet.  
@@ -312,7 +312,7 @@ writer.close()
 ![](https://github.com/functional-programming-utpl-cc/proyectointegrador-testigos-de-timo/blob/master/Imagenes/9.png)
 
 **10. Cuántas veces se ha mencionado a un usuario.**
-+ 
++ Usando ujson.read leemos lo que esta dentro de entitiesStr y sacamos el objeto "user_mentions" que se transformará a un array y eventualmente haciendo un mapeo y sacando el objeto del json "screen_name" que se convierte en una cadena de texto, que es el nombre del usuario en pantalla, se agruparan por los iguales con un case(key, value) para así obtener el conteo de cuantas veces a se ha mencionado a ese usuario. 
 ```scala
 val mentions = values.flatMap(tweet => ujson.read(tweet.entitiesStr).obj("user_mentions").arr)
   .map(ht => ht.obj("screen_name").str).groupBy(identity).map({case(k,v) => (k,v.length)})
